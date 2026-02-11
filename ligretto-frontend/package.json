@@ -1,0 +1,37 @@
+{
+  "name": "ligretto-frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "engines": {
+    "node": "20.19.x"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "generate-api": "npx openapi-typescript 'http://127.0.0.1:8004/openapi.json' -o ./src/types/api.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint . --ext .js,.ts,.vue",
+    "format": "prettier --write \"**/*.{js,ts,vue,css,html,json,md}\"",
+    "format:check": "prettier --check \"**/*.{js,ts,vue,css,html,json,md}\""
+  },
+  "dependencies": {
+    "axios": "^1.13.4",
+    "lucide-vue-next": "^0.563.0",
+    "vue": "^3.5.24",
+    "vuedraggable": "^4.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.1",
+    "@typescript-eslint/eslint-plugin": "^8.44.0",
+    "@typescript-eslint/parser": "^8.44.0",
+    "eslint": "^8.57.0",
+    "eslint-config-prettier": "^9.1.2",
+    "eslint-plugin-vue": "^9.33.0",
+    "openapi-typescript": "^7.12.0",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.4"
+  }
+}
