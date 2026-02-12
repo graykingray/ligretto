@@ -27,7 +27,7 @@ const playerNameInput = ref(
 );
 const lobbyGameName = ref("");
 const currentRoomId = ref(localStorage.getItem("ligretto_room"));
-const isLoggedIn = ref(false);
+const isLoggedIn = ref(Boolean(window.keycloak?.authenticated));
 
 const activeDropZone = ref(null);
 const selectedSource = ref(null);
@@ -38,10 +38,6 @@ const login = async () => {
 
   try {
     const name = playerNameInput.value.trim();
-    if (name.length < 8) {
-      registerError.value = "Name zu kurz (mindestens 8 Zeichen).";
-      return;
-    }
     localStorage.setItem("ligretto_name", name);
     isLoggedIn.value = true;
     await listGames();
@@ -157,7 +153,14 @@ watch(
   },
   { deep: true },
 );
-onMounted(() => {
+onMounted(async () => {
+  if (window.keycloak?.authenticated) {
+    const keycloakName = localStorage.getItem("ligretto_name");
+    if (keycloakName) {
+      playerNameInput.value = keycloakName;
+    }
+    isLoggedIn.value = true;
+  }
   if (sessionId.value && !gameState.value) {
     // Falls wir eine ID haben, verbinden wir den Socket sofort wieder
     console.log("sessionId");
@@ -165,7 +168,7 @@ onMounted(() => {
     connect(sessionId.value);
   }
   if (isLoggedIn.value) {
-    listGames();
+    await listGames();
   }
   if (window.matchMedia) {
     enableDrag.value = !window.matchMedia("(pointer: coarse)").matches;
