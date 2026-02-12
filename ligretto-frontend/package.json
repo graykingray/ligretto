@@ -20,7 +20,8 @@
     "axios": "^1.13.4",
     "lucide-vue-next": "^0.563.0",
     "vue": "^3.5.24",
-    "vuedraggable": "^4.1.0"
+    "vuedraggable": "^4.1.0",
+    "keycloak-js": "^26.2.2"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.1",

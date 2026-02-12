@@ -36,9 +36,9 @@ defineProps({
 
 <style scoped>
 .card {
-  width: 75px;
-  height: 110px;
-  border-radius: 12px;
+  width: var(--card-width, 75px);
+  height: var(--card-height, 110px);
+  border-radius: var(--card-radius, 12px);
   position: relative;
   display: flex;
   justify-content: center;
@@ -49,7 +49,7 @@ defineProps({
   color: white;
 
   /* äußerer weißer Kartenrand */
-  border: 3px solid white;
+  border: var(--card-border, 3px) solid white;
 
   box-shadow:
     0 8px 18px rgba(0, 0, 0, 0.35),
@@ -66,8 +66,8 @@ defineProps({
 .card:not(.empty):not(.placeholder)::before {
   content: "";
   position: absolute;
-  inset: 6px;
-  border-radius: 8px;
+  inset: calc(var(--card-border, 3px) * 2);
+  border-radius: calc(var(--card-radius, 12px) - 4px);
 
   border: 2px solid rgba(255, 255, 255, 0.85);
 
@@ -143,7 +143,7 @@ defineProps({
 .card.empty {
   background: rgba(255, 255, 255, 0.9);
   color: #666;
-  border: 3px solid rgba(255, 255, 255, 0.9);
+  border: var(--card-border, 3px) solid rgba(255, 255, 255, 0.9);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
   cursor: default;
 }
@@ -161,7 +161,7 @@ defineProps({
 /* Placeholder */
 .card.placeholder {
   background: rgba(0, 0, 0, 0.05);
-  border: 3px dashed #27ae60;
+  border: var(--card-border, 3px) dashed #27ae60;
   box-shadow: none;
   cursor: pointer;
 }

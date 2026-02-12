@@ -1,16 +1,18 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import List, Optional, Literal
+from typing import List, Optional, Literal, Dict
 from pydantic import BaseModel, Field, ConfigDict
 
 ColorV1 = Literal["red", "blue", "green", "yellow"]
+BackColorV1 = Literal["red", "blue", "green", "yellow", "gold"]
 
 
 class CardV1(BaseModel):
     model_config = ConfigDict(extra="forbid")
     number: int = Field(ge=1, le=10)
     color: ColorV1
+    backColor: BackColorV1
 
 
 class PlayerInfoV1(BaseModel):
@@ -22,7 +24,17 @@ class PlayerInfoV1(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: str = Field(min_length=8, max_length=128)
     name: str = Field(min_length=1, max_length=32)
+    color: BackColorV1
     ligrettoSize: int = Field(ge=0)
+    points: int
+    totalPoints: int
+
+
+class RoundResultV1(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    index: int = Field(ge=1)
+    winnerId: Optional[str] = Field(default=None, min_length=8, max_length=128)
+    scores: Dict[str, int]
 
 
 class MetaV1(BaseModel):
@@ -30,6 +42,9 @@ class MetaV1(BaseModel):
     maxPlayers: int = Field(ge=1)
     currentPlayers: int = Field(ge=0)
     winnerId: Optional[str] = Field(default=None, min_length=8, max_length=128)
+    started: bool = False
+    round: int = Field(ge=1)
+    rounds: List[RoundResultV1] = Field(default_factory=list)
 
 
 class StateV1(BaseModel):
@@ -71,6 +86,25 @@ class SessionCreatedV1(BaseModel):
     type: Literal["session"] = "session"
     session: str
     state: StateV1
+
+
+class LobbyCreateV1(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(min_length=1, max_length=32)
+
+
+class LobbyGameV1(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: str = Field(min_length=6, max_length=64)
+    name: str = Field(min_length=1, max_length=32)
+    maxPlayers: int = Field(ge=1)
+    currentPlayers: int = Field(ge=0)
+    started: bool
+
+
+class LobbyListV1(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    games: List[LobbyGameV1]
 
 
 class CommandsV1(str, Enum):

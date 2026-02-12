@@ -6,9 +6,11 @@ defineProps({
   myCards: { type: Array, required: true },
   ligrettoSize: { type: [Number, String], required: true },
   gameVersion: { type: [Number, String], default: 0 },
+  selectedSource: { type: [Number, String, null], default: null },
+  enableDrag: { type: Boolean, default: true },
 });
 
-const emit = defineEmits(["dragstart", "dragend", "next", "refill"]);
+const emit = defineEmits(["dragstart", "dragend", "next", "refill", "select"]);
 </script>
 
 <template>
@@ -23,7 +25,9 @@ const emit = defineEmits(["dragstart", "dragend", "next", "refill"]);
           v-if="myCards && myCards[n]"
           :color="myCards[n].color"
           :number="myCards[n].number"
-          draggable="true"
+          :class="{ 'is-selected': selectedSource === n }"
+          :draggable="enableDrag"
+          @click="() => emit('select', n)"
           @dragstart="(e) => emit('dragstart', e, n)"
           @dragend="(e) => emit('dragend', e)"
         />
@@ -34,14 +38,15 @@ const emit = defineEmits(["dragstart", "dragend", "next", "refill"]);
       <div class="card-slot ligretto-slot">
         <label>Ligretto</label>
 
-        <!-- Wrapper: Klick funktioniert immer -->
-        <div class="ligretto-click action-card" @click="emit('refill')">
+        <div class="ligretto-click action-card">
           <Card
             v-if="myCards && myCards[6]"
             ligretto
             :color="myCards[6].color"
             :number="myCards[6].number"
-            draggable="true"
+            :class="{ 'is-selected': selectedSource === 6 }"
+            :draggable="enableDrag"
+            @click="() => emit('select', 6)"
             @dragstart="(e) => emit('dragstart', e, 6)"
             @dragend="(e) => emit('dragend', e)"
           />
@@ -49,6 +54,7 @@ const emit = defineEmits(["dragstart", "dragend", "next", "refill"]);
         </div>
 
         <div class="badge">{{ ligrettoSize }}</div>
+        <button class="action-btn" @click="emit('refill')">Auffüllen</button>
       </div>
     </div>
 
@@ -68,13 +74,15 @@ const emit = defineEmits(["dragstart", "dragend", "next", "refill"]);
             class="top-card action-card"
             :color="myCards[0].color"
             :number="myCards[0].number"
-            draggable="true"
-            @click="emit('next')"
+            :class="{ 'is-selected': selectedSource === 0 }"
+            :draggable="enableDrag"
+            @click="() => emit('select', 0)"
             @dragstart="(e) => emit('dragstart', e, 0)"
             @dragend="(e) => emit('dragend', e)"
           />
           <CardBack v-else empty @click="emit('next')" />
         </div>
+        <button class="action-btn" @click="emit('next')">Nächste</button>
       </div>
     </div>
   </div>
@@ -135,10 +143,10 @@ const emit = defineEmits(["dragstart", "dragend", "next", "refill"]);
 
 /* === Hand-Deck: Single Source of Truth === */
 .hand-stack {
-  --cw: 75px; /* Card.vue width */
-  --ch: 110px; /* Card.vue height */
-  --cr: 12px; /* Card.vue radius */
-  --cb: 3px; /* äußerer weißer Rand */
+  --cw: var(--card-width, 75px);
+  --ch: var(--card-height, 110px);
+  --cr: var(--card-radius, 12px);
+  --cb: var(--card-border, 3px);
 
   position: relative;
   width: var(--cw);
@@ -175,7 +183,7 @@ const emit = defineEmits(["dragstart", "dragend", "next", "refill"]);
 .backcard::after {
   content: "";
   position: absolute;
-  inset: 6px;
+  inset: calc(var(--cb) * 2);
   box-sizing: border-box; /* <-- auch hier */
   border-radius: 8px;
   border: 2px solid rgba(255, 255, 255, 0.85);
@@ -250,5 +258,61 @@ const emit = defineEmits(["dragstart", "dragend", "next", "refill"]);
 .action-card :deep(.card:active),
 .action-card.card:active {
   transform: scale(0.96);
+}
+
+.action-btn {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+  color: white;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.action-btn:active {
+  transform: scale(0.97);
+}
+
+:deep(.card.is-selected) {
+  outline: 3px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 3px rgba(46, 204, 113, 0.5),
+    0 10px 22px rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 680px) {
+  .row {
+    padding: 10px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    justify-items: center;
+    align-items: start;
+  }
+
+  .hand-row {
+    gap: 8px;
+    display: contents;
+  }
+
+  .card-slot {
+    gap: 4px;
+    width: 100%;
+  }
+
+  .action-btn {
+    padding: 5px 6px;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .row {
+    padding: 8px;
+    gap: 6px;
+  }
 }
 </style>

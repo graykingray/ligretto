@@ -1,5 +1,8 @@
 import { createApp } from "vue";
 import "./style.css";
 import App from "./App.vue";
+import { initKeycloak } from "./auth";
 
-createApp(App).mount("#app");
+initKeycloak(() => {
+  createApp(App).mount("#app");
+});

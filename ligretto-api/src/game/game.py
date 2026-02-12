@@ -18,6 +18,8 @@ class Game:
         # Re-login: vorhandenen Player zurückgeben
         existing = next((p for p in self.players if p.uuid == uuid), None)
         if existing:
+            if name and existing.name != name:
+                existing.name = name
             return existing
 
         # Limit erreicht?
@@ -41,6 +43,14 @@ class Game:
 
     def __repr__(self):
         return str([stack[-1] for stack in self._stacks])
+
+    def _count_played_by_back_color(self):
+        counts = {}
+        for stack in self._stacks:
+            for card in stack:
+                color = card.back_color.name.lower()
+                counts[color] = counts.get(color, 0) + 1
+        return counts
 
     def max_players(self):
         # belegte + freie decks
@@ -102,20 +112,49 @@ class Game:
         # front ist vermutlich eine Liste der 5 sichtbaren Karten
         return front[i].__dict__() if front and len(front) > i and front[i] is not None else None
 
-    def get_game_state_for(self, uuid):
+    def get_points_map(self):
+        played_counts = self._count_played_by_back_color()
+        points_map = {}
+        for player in self.players:
+            color_name = player.dec_color.name.lower()
+            played = played_counts.get(color_name, 0)
+            points_map[player.uuid] = played - (player.cards.ligretto_size * 2)
+        return points_map
+
+    def get_winner_id(self):
+        return next((p.uuid for p in self.players if p.cards.ligretto_size == 0), None)
+
+    def get_game_state_for(
+        self,
+        uuid,
+        started: bool = True,
+        round_index: int = 1,
+        rounds=None,
+        total_points=None,
+    ):
         current_player = next(filter(lambda p: p.uuid == uuid, self.players), None)
         table = [card.__dict__() for card in self.to_list()]
-        winner = next((p.uuid for p in self.players if p.uuid == uuid), None)
+        winner = self.get_winner_id()
 
         player_infos = []
+        points_map = self.get_points_map()
+        total_points = total_points or {}
 
         cards = current_player.cards
 
         hand_cards = self.enrich_hand_cards_if_with_none(cards)
         for player in self.players:
+            color_name = player.dec_color.name.lower()
+            points = points_map.get(player.uuid, 0)
+            total_points_for_player = total_points.get(player.uuid, 0) + points
             player_infos.append(
                 PlayerInfoV1(
-                    id=player.uuid, name=player.name, ligrettoSize=player.cards.ligretto_size
+                    id=player.uuid,
+                    name=player.name,
+                    color=color_name,
+                    ligrettoSize=player.cards.ligretto_size,
+                    points=points,
+                    totalPoints=total_points_for_player,
                 )
             )
 
@@ -127,6 +166,9 @@ class Game:
                 maxPlayers=5,
                 currentPlayers=len(self.players),
                 winnerId=winner,
+                started=started,
+                round=round_index,
+                rounds=rounds or [],
             ),
             players=player_infos,
             table=table,

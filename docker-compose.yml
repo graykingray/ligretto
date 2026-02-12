@@ -13,6 +13,8 @@ services:
     build:
       context: ./ligretto-frontend
       dockerfile: Dockerfile
+    environment:
+      - VITE_API_DOMAIN=${VITE_API_DOMAIN}
     ports:
       - "5173:5173"
     depends_on:

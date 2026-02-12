@@ -10,9 +10,9 @@ defineOptions({ inheritAttrs: false });
 
 <style scoped>
 .card-back {
-  width: 75px;
-  height: 110px;
-  border-radius: 12px;
+  width: var(--card-width, 75px);
+  height: var(--card-height, 110px);
+  border-radius: var(--card-radius, 12px);
   position: relative;
   display: flex;
   justify-content: center;
@@ -25,7 +25,7 @@ defineOptions({ inheritAttrs: false });
     linear-gradient(135deg, #0b4aa2, #0a2f6d);
   color: #c62828;
 
-  border: 3px solid white;
+  border: var(--card-border, 3px) solid white;
 
   box-shadow:
     0 8px 18px rgba(0, 0, 0, 0.35),
@@ -37,8 +37,8 @@ defineOptions({ inheritAttrs: false });
 .card-back::before {
   content: "";
   position: absolute;
-  inset: 6px;
-  border-radius: 8px;
+  inset: calc(var(--card-border, 3px) * 2);
+  border-radius: calc(var(--card-radius, 12px) - 4px);
   border: 2px solid rgba(255, 255, 255, 0.85);
   background: repeating-linear-gradient(
     135deg,

@@ -6,7 +6,7 @@ const props = defineProps({
   activeDropZone: { type: [Number, String, null], default: null },
 });
 
-const emit = defineEmits(["dragover", "dragleave", "drop", "new"]);
+const emit = defineEmits(["dragover", "dragleave", "drop", "tap"]);
 </script>
 
 <template>
@@ -22,6 +22,7 @@ const emit = defineEmits(["dragover", "dragleave", "drop", "new"]);
           @dragover="(e) => emit('dragover', e, index)"
           @dragleave="() => emit('dragleave')"
           @drop="(e) => emit('drop', e, index)"
+          @click="() => emit('tap', index)"
         >
           <Card v-if="card" :color="card.color" :number="card.number" />
           <Card v-else empty />
@@ -34,8 +35,9 @@ const emit = defineEmits(["dragover", "dragleave", "drop", "new"]);
           @dragover="(e) => emit('dragover', e, 'new')"
           @dragleave="() => emit('dragleave')"
           @drop="(e) => emit('drop', e, null, true)"
+          @click="() => emit('tap', null, true)"
         >
-          <Card placeholder @click="emit('new')" />
+          <Card placeholder />
         </div>
       </div>
     </div>
@@ -141,5 +143,41 @@ const emit = defineEmits(["dragover", "dragleave", "drop", "new"]);
   transform: translateY(-2px) scale(1.03);
   outline: 2px solid rgba(255, 255, 255, 0.25);
   outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .playfield {
+    padding: 14px;
+  }
+
+  .stack-grid {
+    gap: 12px;
+    min-height: 150px;
+  }
+}
+
+@media (max-width: 680px) {
+  .playfield {
+    padding: 12px;
+  }
+
+  .stack-grid {
+    gap: 8px;
+    min-height: 120px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    justify-items: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .playfield {
+    padding: 10px;
+  }
+
+  .stack-grid {
+    gap: 6px;
+    min-height: 110px;
+  }
 }
 </style>

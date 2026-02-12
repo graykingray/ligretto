@@ -2,7 +2,9 @@
 const props = defineProps({
   playerName: { type: String, required: true },
   ligrettoSize: { type: [Number, String], required: true },
-  playerNames: { type: Array, default: () => [] },
+  players: { type: Array, default: () => [] },
+  currentUserId: { type: String, required: true },
+  currentPoints: { type: [Number, String], required: true },
 });
 
 const emit = defineEmits(["logout"]);
@@ -15,7 +17,7 @@ const initials = (name = "") =>
     .map((p) => p[0]?.toUpperCase())
     .join("") || "?";
 
-const isMe = (name) => name === props.playerName;
+const isMe = (player) => player?.id === props.currentUserId;
 </script>
 
 <template>
@@ -29,17 +31,27 @@ const isMe = (name) => name === props.playerName;
         <span
           >Ligretto-Rest: <b>{{ ligrettoSize }}</b></span
         >
+        <span class="dot">•</span>
+        <span
+          >Punkte: <b>{{ currentPoints }}</b></span
+        >
       </div>
 
       <button class="small-btn" @click="emit('logout')">Logout</button>
     </div>
 
-    <div v-if="playerNames.length" class="players">
-      <div v-for="name in playerNames" :key="name" class="player-chip" :class="{ me: isMe(name) }">
-        <div class="avatar">{{ initials(name) }}</div>
+    <div v-if="players.length" class="players">
+      <div
+        v-for="player in players"
+        :key="player.id"
+        class="player-chip"
+        :class="{ me: isMe(player) }"
+      >
+        <div class="avatar">{{ initials(player.name) }}</div>
         <div class="name">
-          {{ name }}
-          <span v-if="isMe(name)" class="tag">du</span>
+          {{ player.name }}
+          <span class="ligretto-size">({{ player.ligrettoSize }})</span>
+          <span v-if="isMe(player)" class="tag">du</span>
         </div>
       </div>
     </div>
@@ -126,10 +138,33 @@ const isMe = (name) => name === props.playerName;
   text-overflow: ellipsis;
 }
 
+.ligretto-size {
+  margin-left: 6px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
 .tag {
   margin-left: 8px;
   font-size: 0.8rem;
   font-weight: 900;
   opacity: 0.85;
+}
+
+@media (max-width: 680px) {
+  .topline {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .player-chip {
+    min-width: 130px;
+  }
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+  }
 }
 </style>

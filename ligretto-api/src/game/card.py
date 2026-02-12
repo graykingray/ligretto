@@ -40,7 +40,11 @@ class Card:
         return self.with_frame()
 
     def __dict__(self):
-        return {"number": self.number, "color": self.color.name.lower()}
+        return {
+            "number": self.number,
+            "color": self.color.name.lower(),
+            "backColor": self.back_color.name.lower(),
+        }
 
 
 class DecOfCards:
